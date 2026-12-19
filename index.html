@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baithak | بيٺڪ — سنڌي ادب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#faf9f6',
+            indigoAjrak: '#1a2b49',
+            crimsonAjrak: '#8b1e24',
+            goldAjrak: '#d4af37',
+          },
+          fontFamily: {
+            sindhi: ['"Noto Sans Arabic"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Arabic', sans-serif; }
+    .ajrak-strip {
+      height: 10px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Crect width='24' height='10' fill='%231a2b49'/%3E%3Cpolygon points='12,0 24,5 12,10 0,5' fill='%238b1e24'/%3E%3Ccircle cx='12' cy='5' r='2' fill='%23d4af37'/%3E%3Ccircle cx='0' cy='5' r='1.2' fill='%23faf9f6'/%3E%3Ccircle cx='24' cy='5' r='1.2' fill='%23faf9f6'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+    .dict-word, .any-word {
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .dict-word:hover, .any-word:hover {
+      background: rgba(212, 175, 55, 0.18);
+    }
+    .dark .dict-word:hover, .dark .any-word:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-ivory text-indigoAjrak dark:bg-[#121212] dark:text-[#f3f4f6] min-h-screen pb-20 transition-colors">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-ivory/95 dark:bg-[#1a1a1d]/95 backdrop-blur border-b border-indigoAjrak/10 dark:border-white/10">
+    <div class="ajrak-strip"></div>
+    <div class="max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-full bg-crimsonAjrak text-white flex items-center justify-center font-bold text-sm shadow">ب</div>
+        <div>
+          <h1 class="text-lg font-bold leading-none">بيٺڪ <span class="font-sans text-xs font-semibold text-crimsonAjrak dark:text-goldAjrak">Baithak</span></h1>
+          <p class="text-[10px] opacity-70">سنڌي شاعري، لغت ۽ ادب</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Global Script Switcher -->
+        <div class="relative">
+          <button id="langMenuBtn" class="px-2.5 py-1.5 rounded-full bg-indigoAjrak/10 dark:bg-white/10 text-[11px] font-bold flex items-center gap-1 hover:bg-indigoAjrak/20 transition">
+            <span id="langCurrentLabel">سنڌي</span>
+            <span class="text-[9px] opacity-70">▾</span>
+          </button>
+          <div id="langDropdown" class="hidden absolute left-0 mt-1.5 w-28 rounded-xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/15 dark:border-white/10 shadow-xl overflow-hidden z-50 text-xs font-bold">
+            <button data-lang="sindhi" class="lang-opt w-full px-3 py-2 text-right hover:bg-indigoAjrak/5 dark:hover:bg-white/10 flex items-center justify-between">
+              <span>سنڌي</span>
+              <span class="lang-check text-crimsonAjrak dark:text-goldAjrak">✓</span>
+            </button>
+            <button data-lang="roman" class="lang-opt w-full px-3 py-2 text-left font-sans hover:bg-indigoAjrak/5 dark:hover:bg-white/10 flex items-center justify-between border-t border-indigoAjrak/10 dark:border-white/10" dir="ltr">
+              <span>Roman</span>
+              <span class="lang-check hidden text-crimsonAjrak dark:text-goldAjrak">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="themeToggle" class="p-1.5 rounded-full bg-indigoAjrak/5 dark:bg-white/10 text-sm" title="Theme">🌙</button>
+
+        <!-- Auth Button -->
+        <button id="authBtn" class="px-3 py-1.5 rounded-full bg-indigoAjrak text-white text-[11px] font-bold shadow hover:opacity-90 whitespace-nowrap">لاگ ان</button>
+
+        <!-- Admin-Only Button (Hidden by default) -->
+        <button id="adminBtn" class="hidden px-3 py-1.5 rounded-full bg-crimsonAjrak text-white text-[11px] font-bold shadow hover:opacity-90 whitespace-nowrap">+ شامل</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- Tab 1: Home -->
+    <section id="tab-home" class="space-y-4">
+      <div id="heroCard" class="rounded-2xl bg-indigoAjrak text-white overflow-hidden shadow-lg">
+        <div class="ajrak-strip"></div>
+        <div class="p-5 text-center space-y-3">
+          <span id="heroBadge" class="inline-block px-3 py-0.5 rounded-full bg-goldAjrak/20 text-goldAjrak text-[11px] font-bold">اڄ جو شعر</span>
+          <div id="heroLines" class="text-[17px] sm:text-[19px] md:text-xl leading-[2.1] font-semibold"></div>
+          <p id="heroPoet" class="text-xs text-goldAjrak"></p>
+        </div>
+        <div class="ajrak-strip"></div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryChips">
+        <button data-cat="All" class="cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-crimsonAjrak text-white whitespace-nowrap">سڀ</button>
+        <button data-cat="Bait" class="cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-indigoAjrak/10 dark:bg-white/10 whitespace-nowrap">بيت</button>
+        <button data-cat="Ghazal" class="cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-indigoAjrak/10 dark:bg-white/10 whitespace-nowrap">غزل</button>
+        <button data-cat="Wai" class="cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-indigoAjrak/10 dark:bg-white/10 whitespace-nowrap">وائي</button>
+        <button data-cat="Nazm" class="cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-indigoAjrak/10 dark:bg-white/10 whitespace-nowrap">نظم</button>
+      </div>
+
+      <div id="poetryFeed" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Tab 2: Search -->
+    <section id="tab-search" class="hidden space-y-4">
+      <div class="relative">
+        <input id="searchInput" type="text" placeholder="شاعر، شعر يا لفظ ڳوليو..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/15 dark:border-white/10 focus:outline-none focus:border-crimsonAjrak text-sm shadow-sm">
+      </div>
+      <div id="searchResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Tab 3: Poets -->
+    <section id="tab-poets" class="hidden space-y-4">
+      <div id="poetListView" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      <div id="poetDetailView" class="hidden space-y-4">
+        <button id="backToPoets" class="text-xs font-bold text-crimsonAjrak dark:text-goldAjrak flex items-center gap-1">← سڀ شاعر</button>
+        <div id="poetProfileCard" class="p-4 rounded-2xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/10 dark:border-white/10 shadow-sm flex items-center gap-4"></div>
+        <div id="poetPoetryList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Dictionary -->
+    <section id="tab-dict" class="hidden space-y-4">
+      <input id="dictSearch" type="text" placeholder="لغت ۾ لفظ ڳوليو..." class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/15 dark:border-white/10 text-sm">
+      <div id="dictList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Tab 5: Saved -->
+    <section id="tab-saved" class="hidden space-y-3">
+      <h2 id="savedTitle" class="text-sm font-bold opacity-80">محفوظ ڪيل شاعري</h2>
+      <div id="savedList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#1a1a1d]/95 backdrop-blur border-t border-indigoAjrak/10 dark:border-white/10">
+    <div class="max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto grid grid-cols-5 text-center py-2 text-[11px] md:text-xs font-semibold">
+      <button data-tab="home" class="nav-btn text-crimsonAjrak dark:text-goldAjrak flex flex-col items-center gap-0.5"><span class="text-base">🏠</span><span data-label="home">گهر</span></button>
+      <button data-tab="search" class="nav-btn opacity-60 flex flex-col items-center gap-0.5"><span class="text-base">🔍</span><span data-label="search">ڳولا</span></button>
+      <button data-tab="poets" class="nav-btn opacity-60 flex flex-col items-center gap-0.5"><span class="text-base">✍️</span><span data-label="poets">شاعر</span></button>
+      <button data-tab="dict" class="nav-btn opacity-60 flex flex-col items-center gap-0.5"><span class="text-base">📖</span><span data-label="dict">لغت</span></button>
+      <button data-tab="saved" class="nav-btn opacity-60 flex flex-col items-center gap-0.5"><span class="text-base">🔖</span><span data-label="saved">محفوظ</span></button>
+    </div>
+  </nav>
+
+  <!-- Dictionary Meaning Bottom Sheet (Rekhta-style) -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
+    <div class="bg-white dark:bg-[#2a2f33] w-full max-w-lg rounded-t-3xl px-6 pt-3 pb-7 space-y-4 shadow-2xl">
+      <div class="w-12 h-1.5 rounded-full bg-indigoAjrak/20 dark:bg-white/30 mx-auto mb-1"></div>
+      <div class="flex justify-between items-center border-b border-indigoAjrak/10 dark:border-white/10 pb-3">
+        <h3 id="modalWord" class="text-3xl font-bold text-crimsonAjrak dark:text-white"></h3>
+        <button id="closeDictModal" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigoAjrak/10 dark:bg-white/10">بند</button>
+      </div>
+      <p id="modalMeaning" class="text-lg font-medium leading-loose"></p>
+      <div id="adminQuickDictBox" class="hidden pt-3 border-t border-indigoAjrak/10 dark:border-white/10 space-y-2">
+        <label class="text-xs font-bold opacity-75 block">Admin: هن لفظ جي معنى شامل يا اپڊيٽ ڪريو</label>
+        <div class="flex gap-2">
+          <input id="quickDictInput" type="text" placeholder="معنى لکو..." class="flex-1 px-3 py-2 rounded-lg border text-sm dark:bg-[#121212] dark:border-white/20">
+          <button id="saveQuickDictBtn" class="px-4 py-2 rounded-lg bg-crimsonAjrak text-white text-xs font-bold whitespace-nowrap">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Sign Up / Account Info) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1e1e22] w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-crimsonAjrak dark:text-goldAjrak">اڪائونٽ / لاگ ان</h3>
+        <button id="closeAuth" class="text-sm px-2 py-1 rounded bg-indigoAjrak/10 dark:bg-white/10">✕</button>
+      </div>
+
+      <!-- Logged Out View -->
+      <div id="authLoggedOutView" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button id="authTabLogin" class="py-2 rounded-lg bg-indigoAjrak text-white">لاگ ان (Login)</button>
+          <button id="authTabSignup" class="py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10">نئون اڪائونٽ</button>
+        </div>
+
+        <form id="authForm" class="space-y-3 text-sm">
+          <input id="authEmail" type="email" required placeholder="Email (مثال: name@gmail.com)" dir="ltr" class="w-full px-3 py-2.5 rounded-lg border dark:bg-[#121212] dark:border-white/20 font-sans text-xs">
+          <input id="authPassword" type="password" required minlength="6" placeholder="Password (گھٽ ۾ گھٽ 6 اکر)" dir="ltr" class="w-full px-3 py-2.5 rounded-lg border dark:bg-[#121212] dark:border-white/20 font-sans text-xs">
+          <p id="authError" class="text-xs text-red-600 hidden"></p>
+          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-lg bg-crimsonAjrak text-white font-bold">لاگ ان ڪريو</button>
+        </form>
+      </div>
+
+      <!-- Logged In View -->
+      <div id="authLoggedInView" class="hidden space-y-3 text-center">
+        <div class="w-12 h-12 mx-auto rounded-full bg-indigoAjrak text-white flex items-center justify-center font-bold text-lg">👤</div>
+        <p id="authUserEmail" class="font-sans text-xs font-semibold break-all"></p>
+        <p id="authRoleBadge" class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-indigoAjrak/10 dark:bg-white/10"></p>
+        <button id="logoutBtn" class="w-full py-2.5 rounded-lg bg-red-600 text-white font-bold text-sm">لاگ آئوٽ (Logout)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal (Accessible only to ADMIN_EMAILS) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1e1e22] w-full max-w-md rounded-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-crimsonAjrak dark:text-goldAjrak">ايڊمن پينل — شامل ڪريو</h3>
+        <button id="closeAdmin" class="text-sm px-2 py-1 rounded bg-indigoAjrak/10 dark:bg-white/10">✕</button>
+      </div>
+
+      <div id="adminControls" class="space-y-3">
+        <!-- Admin Mode Switch -->
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button id="modeSingleBtn" class="py-2 rounded-lg bg-indigoAjrak text-white">هڪ شعر شامل ڪريو</button>
+          <button id="modeBulkBtn" class="py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10">گڏيل Import (JSON)</button>
+        </div>
+
+        <!-- Single Poetry Form -->
+        <form id="addPoetryForm" class="space-y-3 text-sm">
+          <select id="formPoetSelect" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20"></select>
+          <input id="newPoetName" type="text" placeholder="يا نئين شاعر جو نالو لکو (اختياري)" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20">
+          <input id="newPoetImg" type="url" placeholder="شاعر جي تصوير جو لنڪ (Image URL - اختياري)" dir="ltr" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20 font-sans text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="formCategory" class="px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20">
+              <option value="Bait">بيت (Bait)</option>
+              <option value="Ghazal">غزل (Ghazal)</option>
+              <option value="Wai">وائي (Wai)</option>
+              <option value="Nazm">نظم (Nazm)</option>
+            </select>
+            <input id="formSur" type="text" placeholder="سر / عنوان (مثال: سر مارئي)" class="px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20">
+          </div>
+          <textarea id="formSindhi" rows="3" required placeholder="سنڌي سٽون (هر سٽ نئين لائين تي)" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20"></textarea>
+          <textarea id="formRoman" rows="2" placeholder="رومن سنڌي (هر سٽ نئين لائين تي)" dir="ltr" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20 font-sans text-xs"></textarea>
+          <textarea id="formDict" rows="2" placeholder="لفظ=معنى (مثال: سڄڻ=محبوب)" class="w-full px-3 py-2 rounded-lg border dark:bg-[#121212] dark:border-white/20 text-xs"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-crimsonAjrak text-white font-bold">Live Save ڪريو (Firebase)</button>
+        </form>
+
+        <!-- Bulk JSON Import Form -->
+        <div id="bulkImportBox" class="hidden space-y-3 text-xs">
+          <p class="opacity-75">هتي JSON Array پيسٽ ڪريو ته سڀ شعر هڪ ئي ڀيري Firebase تي اپلوڊ ٿي وڃن:</p>
+          <textarea id="bulkJsonInput" rows="8" dir="ltr" class="w-full p-2 rounded-lg border dark:bg-[#121212] dark:border-white/20 font-sans text-[11px]" placeholder='[{"poetName":"شيخ اياز","poetImg":"","category":"Ghazal","sur":"غزل","sindhi":["سٽ 1","سٽ 2"],"roman":["Sat 1","Sat 2"],"dict":{"لفظ":"معنى"}}]'></textarea>
+          <button id="uploadBulkBtn" class="w-full py-2.5 rounded-lg bg-indigoAjrak text-white font-bold text-sm">سڀ شعر هڪ گڏ اپلوڊ ڪريو</button>
+          <p id="bulkStatus" class="text-center font-bold text-crimsonAjrak dark:text-goldAjrak"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-indigoAjrak text-white text-xs px-4 py-2 rounded-full shadow-lg"></div>
+
+  <!-- App & Firebase Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, setDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // ==========================
+    // ADMIN EMAILS (اپنے 1 یا 2 ای میلز یہاں لکھیں)
+    // ==========================
+    const ADMIN_EMAILS = [
+      "akhundtamseel913@gmail.com",
+      "iacrypto369@gmail.com"
+    ].map(e => e.toLowerCase());
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAZuNE7Hg6HASEofug9ZmYHp3bJuL09JGs",
+      authDomain: "baithak-19530.firebaseapp.com",
+      projectId: "baithak-19530",
+      storageBucket: "baithak-19530.firebasestorage.app",
+      messagingSenderId: "1019848825042",
+      appId: "1:1019848825042:web:c98411493c41017f6cf50b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const defaultPoets = [
+      { id: 'bhittai', name_sd: 'شاهه عبداللطيف ڀٽائي', era: '1689–1752', bio: 'سنڌي ٻولي ۽ صوفي شاعري جو سڀ کان وڏو شاعر، شاهه جي رسالي جو خالق.', img: '' },
+      { id: 'sachal', name_sd: 'سچل سرمست', era: '1739–1829', bio: 'هفت زبان صوفي شاعر، جنهن وحدت الوجود جو پيغام عام ڪيو.', img: '' },
+      { id: 'ayaz', name_sd: 'شيخ اياز', era: '1923–1997', bio: 'جديد سنڌي شاعري جو امام، امن ۽ محبت جو آواز.', img: '' },
+      { id: 'bukhari', name_sd: 'استاد بخاري', era: '1930–1992', bio: 'عوامي شاعر، جنهن جو ڪلام سنڌ جي ڳوٺ ڳوٺ ۾ گونجي ٿو.', img: '' }
+    ];
+
+    const defaultPoetry = [
+      {
+        id: 'd1', poetId: 'bhittai', category: 'Bait', sur: 'سر ڪلياڻ',
+        sindhi: ['اڳي ائين نه هيو، جيئن هيءَ وائي وَهي', 'مون ڏانهن مُنهن ڪري، سڄڻ ساٿُ نه لُڏيو'],
+        roman: ['Agay aeen na huyo, jiyan hiya waai wahay', 'Moon daahan munh karay, sajjan saath na ludyo'],
+        dict: { 'وائي': 'پيغام / آواز / ڳالهه', 'سڄڻ': 'محبوب / دوست', 'ساٿُ': 'قافلو / سنگت' }
+      },
+      {
+        id: 'd2', poetId: 'sachal', category: 'Wai', sur: 'ڪلام سچل',
+        sindhi: ['آءٌ جانِي تنهنجي در تي آيو آهيان', 'منهنجي دل ۾ بس تون ئي تون وسين ٿو'],
+        roman: ['Aaun jaani tuhinje dar tay aayo aahyan', 'Munhinji dil mein bas toon ee toon waseen tho'],
+        dict: { 'جانِي': 'دلبر / محبوب', 'وسين': 'رهين / آباد هجين' }
+      },
+      {
+        id: 'd3', poetId: 'ayaz', category: 'Ghazal', sur: 'غزل',
+        sindhi: ['هيءَ ڌرتي منهنجي ماءُ آ، هيءُ آڪاس منهنجو پيءُ', 'اسين محبت وارا ماڻهو، ڇو ڪنهن کان ڊڄون'],
+        roman: ['Hiya dharti munhinji maa aa, hiu aakaas munhinjo piu', 'Aseen mohabbat wara maanho, chho kanhin khaan dajoon'],
+        dict: { 'ڌرتي': 'زمين / وطن', 'آڪاس': 'آسمان' }
+      },
+      {
+        id: 'd4', poetId: 'bukhari', category: 'Nazm', sur: 'نظم',
+        sindhi: ['جيون هڪڙو گيت آ، ڳائيندو رهجي', 'ڏک ۽ سک جي واٽ تي، هلندو رهجي'],
+        roman: ['Jeewan hikro geet aa, gaaindo rahji', 'Dukh ain sukh ji waat tay, halando rahji'],
+        dict: { 'جيون': 'زندگي', 'واٽ': 'رستو' }
+      }
+    ];
+
+    let poets = [...defaultPoets];
+    let poetry = [...defaultPoetry];
+    let livePoetry = [];
+    let currentCat = 'All';
+    let currentLang = localStorage.getItem('baithak_lang') || 'sindhi'; // 'sindhi' or 'roman'
+    let savedIds = JSON.parse(localStorage.getItem('baithak_saved') || '[]');
+    let builtInDict = {};
+    fetch('./dictionary.json')
+      .then(res => res.ok ? res.json() : {})
+      .then(data => {
+        builtInDict = data || {};
+        renderAll();
+      })
+      .catch(() => {});
+    let globalDict = {};
+    let selectedDictWord = '';
+    let currentUser = null;
+    let isAdmin = false;
+    let authMode = 'login'; // 'login' or 'signup'
+
+    const normalizeLines = (val) => {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string') return val.split('\n').map(s => s.trim()).filter(Boolean);
+      return [];
+    };
+
+    const normalizeCategory = (cat) => {
+      const map = { 'غزل': 'Ghazal', 'نظم': 'Nazm', 'بيت': 'Bait', 'وائي': 'Wai', 'گيت': 'Nazm', 'ڇھہ سٽو': 'Bait' };
+      return map[cat] || cat || 'Bait';
+    };
+
+    const showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    };
+
+    // Smart fallback map to recover poet name/id when bulk-imported docs have p_... temp IDs
+    const poemPoetLookup = [
+      { match: 'سکي! پيا کي ملين', id: 'ayaz', name: 'شيخ اياز' },
+      { match: 'يادگيرين جا سيلاب', id: 'akash-ansari', name: 'آڪاش انصاري' },
+      { match: 'مٽيءَ جي خوشبوءِ', id: 'akash-ansari', name: 'آڪاش انصاري' },
+      { match: 'ولھاريون وساريون', id: 'akash-ansari', name: 'آڪاش انصاري' },
+      { match: 'پاڻيءَ تي ڪو ليڪو پائي', id: 'khalil-kumbhar', name: 'خليل ڪنڀار' },
+      { match: 'توکي وسارڻ چاھيم', id: 'akash-ansari', name: 'آڪاش انصاري' },
+      { match: 'وري درد تنهنجا', id: 'haleem-baghi', name: 'حليم باغي' },
+      { match: 'ھر گلن سان گفتگو', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'شام جو ڪجل پائي', id: 'ayaz', name: 'شيخ اياز' },
+      { match: 'سپنا سپنا ٿيندا', id: 'imdad-hussaini', name: 'امداد حسيني' },
+      { match: 'روميءَ جو رقص', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'پُڪاري ننڊ مان', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'تمنا تاڪ ۾', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'تون ستارن جي جڙوات', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'لھر ٿي جاڳي', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'واءُ ۾ خوشبو گُهلي', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'ڪنريءَ ۾', id: 'haleem-baghi', name: 'حليم باغي' },
+      { match: 'گلابي ڳهر مان', id: 'haleem-baghi', name: 'حليم باغي' },
+      { match: 'آسمان تي چنڊ آھي', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'محبت ھيڪلي آھي', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'اڏاڻيون ڏور پئي آڙيون', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'ھِيءَ ھوا تنھنجي', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'ائين بس ملياسين', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'آڱرين کي بدن جو', id: 'wafa-janwari', name: 'وفا جانوري' },
+      { match: 'وقت جي چيچ ۾', id: 'akash-ansari', name: 'آڪاش انصاري' },
+      { match: 'چنڊ چوائين چئيج', id: 'bhittai', name: 'شاهه عبداللطيف ڀٽائي' },
+      { match: 'نيٺ وچينءَ جو', id: 'hasan-dars', name: 'حسن درس' },
+      { match: 'ساري رات ستارا جاڳيا', id: 'ayaz', name: 'شيخ اياز' },
+      { match: 'زندگي آهي رڳو بس ايتري', id: 'imdad-hussaini', name: 'امداد حسيني' }
+    ];
+
+    const resolvePoetInfo = (lp) => {
+      const fullText = normalizeLines(lp.sindhi).join(' ') + ' ' + (lp.sur || '');
+      if (lp.poetNameCustom && !String(lp.poetNameCustom).startsWith('p_')) {
+        return { id: lp.poetId, name: lp.poetNameCustom };
+      }
+      if (lp.poetId && !String(lp.poetId).startsWith('p_')) {
+        const found = defaultPoets.find(x => x.id === lp.poetId);
+        if (found) return { id: found.id, name: found.name_sd };
+      }
+      const match = poemPoetLookup.find(m => fullText.includes(m.match));
+      if (match) return { id: match.id, name: match.name };
+      return { id: lp.poetId || 'unknown', name: 'سنڌي شاعر' };
+    };
+
+    const getPoetName = (id) => {
+      const p = poets.find(x => x.id === id);
+      if (p) return p.name_sd;
+      if (!id || String(id).startsWith('p_')) return 'سنڌي شاعر';
+      return id;
+    };
+
+    const renderAvatar = (poet, sizeClass = "w-12 h-12 text-lg") => {
+      const firstLetter = (poet.name_sd || 'ش').trim().charAt(0);
+      if (poet.img) {
+        return `<img src="${poet.img}" alt="${poet.name_sd}" onerror="this.outerHTML='<div class=\'${sizeClass} rounded-full bg-crimsonAjrak text-white flex items-center justify-center font-bold shrink-0 shadow\'>${firstLetter}</div>'" class="${sizeClass} rounded-full object-cover border-2 border-goldAjrak/60 shrink-0 shadow" />`;
+      }
+      return `<div class="${sizeClass} rounded-full bg-crimsonAjrak text-white flex items-center justify-center font-bold shrink-0 shadow">${firstLetter}</div>`;
+    };
+
+    const formatLineWithDict = (line, dict = {}) => {
+      const merged = { ...getAllDict(), ...(dict || {}) };
+      return line.split(' ').map(word => {
+        const clean = word.replace(/[،۔؛؟!.,'"()\[\]{}:—-]/g, '').trim();
+        if (!clean) return word;
+        if (merged[clean]) {
+          const safeMeaning = String(merged[clean]).replace(/"/g, '&quot;');
+          return `<span class="dict-word" data-word="${clean}" data-meaning="${safeMeaning}">${word}</span>`;
+        }
+        return `<span class="any-word" data-word="${clean}" data-meaning="">${word}</span>`;
+      }).join(' ');
+    };
+
+    // Update UI language labels & dropdown state
+    const applyLangUI = () => {
+      const isRoman = currentLang === 'roman';
+      document.getElementById('langCurrentLabel').textContent = isRoman ? 'Roman' : 'سنڌي';
+      document.querySelectorAll('.lang-opt').forEach(opt => {
+        const check = opt.querySelector('.lang-check');
+        if (opt.dataset.lang === currentLang) check.classList.remove('hidden');
+        else check.classList.add('hidden');
+      });
+
+      document.getElementById('heroBadge').textContent = isRoman ? 'Ajj Jo Sher' : 'اڄ جو شعر';
+      document.getElementById('savedTitle').textContent = isRoman ? 'Mahfooz Kayal Shayari' : 'محفوظ ڪيل شاعري';
+      document.querySelector('[data-label="home"]').textContent = isRoman ? 'Home' : 'گهر';
+      document.querySelector('[data-label="search"]').textContent = isRoman ? 'Search' : 'ڳولا';
+      document.querySelector('[data-label="poets"]').textContent = isRoman ? 'Poets' : 'شاعر';
+      document.querySelector('[data-label="dict"]').textContent = isRoman ? 'Dict' : 'لغت';
+      document.querySelector('[data-label="saved"]').textContent = isRoman ? 'Saved' : 'محفوظ';
+      document.getElementById('searchInput').placeholder = isRoman ? 'Shaa\'ir, sher ya lafz goliyao...' : 'شاعر، شعر يا لفظ ڳوليو...';
+    };
+
+    const renderPoetryCard = (item) => {
+      const isSaved = savedIds.includes(item.id);
+      const sdLines = normalizeLines(item.sindhi);
+      const rmLines = normalizeLines(item.roman);
+      const showRoman = currentLang === 'roman' && rmLines.length > 0;
+
+      const linesHtml = showRoman
+        ? `<div class="font-sans text-base leading-relaxed text-left" dir="ltr">${rmLines.map(r => `<p>${r}</p>`).join('')}</div>`
+        : sdLines.map(l => `<p class="text-[16px] sm:text-[18px] md:text-xl font-semibold leading-[2.1] text-center break-words">${formatLineWithDict(l, item.dict)}</p>`).join('');
+
+      const copyText = (showRoman ? rmLines : sdLines).join('\n') + ` — ${getPoetName(item.poetId)}`;
+      const delBtn = (isAdmin && item.isLive)
+        ? `<button class="delete-btn text-red-600 text-xs font-bold px-2" data-id="${item.id}">🗑 حذف</button>` : '';
+
+      return `
+        <article class="p-4 rounded-2xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/10 dark:border-white/10 shadow-sm space-y-2">
+          <div class="flex justify-between items-center text-[11px] opacity-75">
+            <span class="font-bold text-crimsonAjrak dark:text-goldAjrak">${getPoetName(item.poetId)}</span>
+            <span>${item.sur || item.category}</span>
+          </div>
+          <div class="py-1">${linesHtml}</div>
+          <div class="flex items-center justify-between pt-2 border-t border-indigoAjrak/5 dark:border-white/5 text-xs">
+            <div class="flex gap-3">
+              <button class="bookmark-btn ${isSaved ? 'text-crimsonAjrak dark:text-goldAjrak font-bold' : 'opacity-60'}" data-id="${item.id}">${isSaved ? (currentLang === 'roman' ? '★ Saved' : '★ محفوظ') : (currentLang === 'roman' ? '☆ Save' : '☆ محفوظ')}</button>
+              <button class="copy-btn opacity-60 hover:opacity-100" data-text="${copyText.replace(/"/g, '&quot;')}">${currentLang === 'roman' ? 'Copy' : 'ڪاپي'}</button>
+            </div>
+            ${delBtn}
+          </div>
+        </article>
+      `;
+    };
+
+    const renderAll = () => {
+      applyLangUI();
+      const hero = poetry[0];
+      if (hero) {
+        const sdLines = normalizeLines(hero.sindhi);
+        const rmLines = normalizeLines(hero.roman);
+        const useRoman = currentLang === 'roman' && rmLines.length > 0;
+        document.getElementById('heroLines').innerHTML = useRoman
+          ? `<div class="font-sans text-lg leading-relaxed" dir="ltr">${rmLines.map(r => `<p>${r}</p>`).join('')}</div>`
+          : sdLines.map(l => `<p>${formatLineWithDict(l, hero.dict)}</p>`).join('');
+        document.getElementById('heroPoet').textContent = `— ${getPoetName(hero.poetId)}`;
+      }
+      const filtered = currentCat === 'All' ? poetry : poetry.filter(p => p.category === currentCat);
+      document.getElementById('poetryFeed').innerHTML = filtered.length
+        ? filtered.map(renderPoetryCard).join('')
+        : `<p class="text-center text-sm opacity-60 py-8">هن صنف ۾ شاعري موجود ناهي.</p>`;
+
+      document.getElementById('poetListView').innerHTML = poets.map(p => `
+        <button class="poet-card p-3 rounded-2xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/10 dark:border-white/10 text-center shadow-sm hover:border-crimsonAjrak transition flex flex-col items-center gap-2" data-id="${p.id}">
+          ${renderAvatar(p, 'w-14 h-14 text-xl')}
+          <div>
+            <h3 class="font-bold text-xs text-crimsonAjrak dark:text-goldAjrak leading-snug">${p.name_sd}</h3>
+            <p class="text-[10px] opacity-60 mt-0.5">${p.era || ''}</p>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('formPoetSelect').innerHTML = poets.map(p => `<option value="${p.id}">${p.name_sd}</option>`).join('');
+      renderDict(document.getElementById('dictSearch').value || '');
+
+      const savedItems = poetry.filter(p => savedIds.includes(p.id));
+      document.getElementById('savedList').innerHTML = savedItems.length
+        ? savedItems.map(renderPoetryCard).join('')
+        : `<p class="text-center text-sm opacity-60 py-8">${currentLang === 'roman' ? 'Ajaa ko sher saved naahe.' : 'اڃا ڪو شعر محفوظ ناهي ڪيو ويو.'}</p>`;
+    };
+
+    const getAllDict = () => {
+      const merged = { ...builtInDict };
+      poetry.forEach(p => { if (p.dict) Object.assign(merged, p.dict); });
+      Object.assign(merged, globalDict);
+      return merged;
+    };
+
+    const renderDict = (q = '') => {
+      const all = getAllDict();
+      const entries = Object.entries(all).filter(([w, m]) => w.includes(q) || m.includes(q));
+      document.getElementById('dictList').innerHTML = entries.map(([w, m]) => `
+        <div class="p-3 rounded-xl bg-white dark:bg-[#1e1e22] border border-indigoAjrak/10 dark:border-white/10 flex justify-between items-center">
+          <span class="font-bold text-crimsonAjrak dark:text-goldAjrak">${w}</span>
+          <span class="text-sm opacity-85">${m}</span>
+        </div>
+      `).join('') || `<p class="text-center text-xs opacity-60 py-6">ڪو لفظ نه مليو.</p>`;
+    };
+
+    // Firebase Auth Listener
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const email = user && user.email ? user.email.toLowerCase() : '';
+      isAdmin = !!email && ADMIN_EMAILS.includes(email);
+
+      const adminBtn = document.getElementById('adminBtn');
+      const authBtn = document.getElementById('authBtn');
+      const loggedOutView = document.getElementById('authLoggedOutView');
+      const loggedInView = document.getElementById('authLoggedInView');
+
+      if (user) {
+        authBtn.textContent = isAdmin ? 'Admin' : 'اڪائونٽ';
+        loggedOutView.classList.add('hidden');
+        loggedInView.classList.remove('hidden');
+        document.getElementById('authUserEmail').textContent = user.email;
+        document.getElementById('authRoleBadge').textContent = isAdmin ? '👑 Admin Access (شعر شامل ڪري سگهو ٿا)' : '👤 Reader Account';
+      } else {
+        authBtn.textContent = 'لاگ ان';
+        loggedOutView.classList.remove('hidden');
+        loggedInView.classList.add('hidden');
+      }
+
+      if (isAdmin) adminBtn.classList.remove('hidden');
+      else adminBtn.classList.add('hidden');
+
+      renderAll();
+    });
+
+    // Firestore Realtime Listener
+    onSnapshot(collection(db, "poetry"), (snapshot) => {
+      livePoetry = snapshot.docs.map(d => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          category: normalizeCategory(data.category),
+          sindhi: normalizeLines(data.sindhi),
+          roman: normalizeLines(data.roman),
+          isLive: true
+        };
+      });
+      const rawPoetry = [...livePoetry, ...defaultPoetry];
+      const seenPoems = new Set();
+      poetry = rawPoetry.filter(item => {
+        const key = normalizeLines(item.sindhi).join(' ').replace(/\s+/g, ' ').trim();
+        if (!key || seenPoems.has(key)) return false;
+        seenPoems.add(key);
+        return true;
+      });
+      poets = defaultPoets.map(p => ({ ...p }));
+      livePoetry.forEach(lp => {
+        const resolved = resolvePoetInfo(lp);
+        lp.poetId = resolved.id;
+        const existing = poets.find(x => x.id === resolved.id || x.name_sd === resolved.name);
+        if (existing) {
+          if (lp.poetImg) existing.img = lp.poetImg;
+          lp.poetId = existing.id;
+        } else if (resolved.name && resolved.name !== 'سنڌي شاعر') {
+          poets.push({ id: resolved.id, name_sd: resolved.name, era: lp.poetEra || 'سنڌي شاعر', bio: lp.poetBio || '', img: lp.poetImg || '' });
+        }
+      });
+      renderAll();
+    });
+
+    // Global Dictionary Realtime Listener (Rekhta-style)
+    onSnapshot(collection(db, "dictionary"), (snapshot) => {
+      const next = {};
+      snapshot.docs.forEach(d => {
+        const data = d.data();
+        if (data && data.meaning) next[d.id] = data.meaning;
+      });
+      globalDict = next;
+      renderAll();
+    });
+
+    // Global Script Dropdown Events
+    const langMenuBtn = document.getElementById('langMenuBtn');
+    const langDropdown = document.getElementById('langDropdown');
+    langMenuBtn.onclick = (e) => {
+      e.stopPropagation();
+      langDropdown.classList.toggle('hidden');
+    };
+    document.querySelectorAll('.lang-opt').forEach(btn => {
+      btn.onclick = () => {
+        currentLang = btn.dataset.lang;
+        localStorage.setItem('baithak_lang', currentLang);
+        langDropdown.classList.add('hidden');
+        renderAll();
+        showToast(currentLang === 'roman' ? 'Roman Sindhi Active' : 'سنڌي لکت آن ٿي وئي');
+      };
+    });
+    document.addEventListener('click', (e) => {
+      if (!langMenuBtn.contains(e.target) && !langDropdown.contains(e.target)) {
+        langDropdown.classList.add('hidden');
+      }
+    });
+
+    // General Click Delegation
+    document.body.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('dict-word') || e.target.classList.contains('any-word')) {
+        const word = e.target.dataset.word;
+        const meaning = e.target.dataset.meaning;
+        selectedDictWord = word;
+        document.getElementById('modalWord').textContent = word;
+        const meaningEl = document.getElementById('modalMeaning');
+        if (meaning) {
+          meaningEl.textContent = meaning;
+          meaningEl.className = 'text-base leading-relaxed';
+        } else {
+          meaningEl.textContent = 'هن لفظ جي معنى اڃا لغت ۾ شامل ناهي.';
+          meaningEl.className = 'text-sm opacity-60 italic';
+        }
+        const adminBox = document.getElementById('adminQuickDictBox');
+        if (isAdmin) {
+          adminBox.classList.remove('hidden');
+          document.getElementById('quickDictInput').value = meaning || '';
+        } else {
+          adminBox.classList.add('hidden');
+        }
+        document.getElementById('dictModal').classList.remove('hidden');
+      }
+      if (e.target.classList.contains('bookmark-btn')) {
+        const id = e.target.dataset.id;
+        savedIds = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id];
+        localStorage.setItem('baithak_saved', JSON.stringify(savedIds));
+        renderAll();
+        showToast(savedIds.includes(id) ? 'محفوظ ٿي ويو' : 'هٽايو ويو');
+      }
+      if (e.target.classList.contains('copy-btn')) {
+        navigator.clipboard.writeText(e.target.dataset.text);
+        showToast(currentLang === 'roman' ? 'Sher copy thi wayo!' : 'شعر ڪاپي ٿي ويو!');
+      }
+      if (e.target.classList.contains('delete-btn')) {
+        if (!isAdmin) return showToast('صرف Admin ڊليٽ ڪري سگهي ٿو!');
+        if (confirm('ڇا هي شعر ڊليٽ ڪرڻ چاهيو ٿا؟')) {
+          await deleteDoc(doc(db, "poetry", e.target.dataset.id));
+          showToast('ڊليٽ ٿي ويو');
+        }
+      }
+      const poetCard = e.target.closest('.poet-card');
+      if (poetCard) {
+        const pid = poetCard.dataset.id;
+        const p = poets.find(x => x.id === pid);
+        document.getElementById('poetListView').classList.add('hidden');
+        document.getElementById('poetDetailView').classList.remove('hidden');
+        document.getElementById('poetProfileCard').innerHTML = `
+          ${renderAvatar(p, 'w-16 h-16 text-2xl')}
+          <div>
+            <h2 class="text-lg font-bold text-crimsonAjrak dark:text-goldAjrak">${p.name_sd}</h2>
+            <p class="text-xs opacity-60">${p.era || ''}</p>
+            <p class="text-xs mt-1 leading-relaxed">${p.bio || ''}</p>
+          </div>
+        `;
+        const pPoetry = poetry.filter(x => x.poetId === pid);
+        document.getElementById('poetPoetryList').innerHTML = pPoetry.map(renderPoetryCard).join('') || `<p class="text-sm opacity-60">اڃا شاعري شامل ناهي.</p>`;
+      }
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn opacity-60 flex flex-col items-center gap-0.5');
+        btn.className = 'nav-btn text-crimsonAjrak dark:text-goldAjrak flex flex-col items-center gap-0.5';
+        ['home','search','poets','dict','saved'].forEach(t => document.getElementById(`tab-${t}`).classList.add('hidden'));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    // Category Filter
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCat = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-indigoAjrak/10 dark:bg-white/10 whitespace-nowrap');
+        btn.className = 'cat-btn px-4 py-1.5 rounded-full text-xs font-bold bg-crimsonAjrak text-white whitespace-nowrap';
+        renderAll();
+      });
+    });
+
+    document.getElementById('backToPoets').onclick = () => {
+      document.getElementById('poetDetailView').classList.add('hidden');
+      document.getElementById('poetListView').classList.remove('hidden');
+    };
+    document.getElementById('searchInput').oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const res = poetry.filter(p =>
+        normalizeLines(p.sindhi).join(' ').toLowerCase().includes(q) ||
+        normalizeLines(p.roman).join(' ').toLowerCase().includes(q) ||
+        getPoetName(p.poetId).toLowerCase().includes(q)
+      );
+      document.getElementById('searchResults').innerHTML = q ? res.map(renderPoetryCard).join('') : '';
+    };
+    document.getElementById('dictSearch').oninput = (e) => renderDict(e.target.value.trim());
+    document.getElementById('closeDictModal').onclick = () => document.getElementById('dictModal').classList.add('hidden');
+    document.getElementById('saveQuickDictBtn').onclick = async () => {
+      if (!isAdmin || !selectedDictWord) return;
+      const val = document.getElementById('quickDictInput').value.trim();
+      if (!val) return showToast('مهرباني ڪري معنى لکو!');
+      try {
+        await setDoc(doc(db, "dictionary", selectedDictWord), {
+          meaning: val,
+          updatedAt: Date.now()
+        });
+        document.getElementById('modalMeaning').textContent = val;
+        document.getElementById('modalMeaning').className = 'text-base leading-relaxed';
+        showToast('معنى محفوظ ٿي وئي!');
+      } catch (err) {
+        showToast('غلطي: ' + err.message);
+      }
+    };
+    document.getElementById('themeToggle').onclick = () => document.documentElement.classList.toggle('dark');
+
+    // Auth Modal Events
+    document.getElementById('authBtn').onclick = () => document.getElementById('authModal').classList.remove('hidden');
+    document.getElementById('closeAuth').onclick = () => document.getElementById('authModal').classList.add('hidden');
+    document.getElementById('authTabLogin').onclick = () => {
+      authMode = 'login';
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg bg-indigoAjrak text-white';
+      document.getElementById('authTabSignup').className = 'py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10';
+      document.getElementById('authSubmitBtn').textContent = 'لاگ ان ڪريو';
+    };
+    document.getElementById('authTabSignup').onclick = () => {
+      authMode = 'signup';
+      document.getElementById('authTabSignup').className = 'py-2 rounded-lg bg-indigoAjrak text-white';
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10';
+      document.getElementById('authSubmitBtn').textContent = 'اڪائونٽ ٺاهيو';
+    };
+    document.getElementById('authForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+      try {
+        if (authMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast('کاميابيءَ سان لاگ ان ٿي ويا!');
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          showToast('نئون اڪائونٽ ٺهي ويو!');
+        }
+        e.target.reset();
+        document.getElementById('authModal').classList.add('hidden');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    };
+    document.getElementById('logoutBtn').onclick = async () => {
+      await signOut(auth);
+      document.getElementById('authModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.add('hidden');
+      showToast('لاگ آئوٽ ٿي ويا!');
+    };
+
+    // Admin Modal Events (Protected)
+    document.getElementById('adminBtn').onclick = () => {
+      if (!isAdmin) return showToast('صرف Admin لاءِ!');
+      document.getElementById('adminModal').classList.remove('hidden');
+    };
+    document.getElementById('closeAdmin').onclick = () => document.getElementById('adminModal').classList.add('hidden');
+
+    document.getElementById('modeSingleBtn').onclick = () => {
+      document.getElementById('addPoetryForm').classList.remove('hidden');
+      document.getElementById('bulkImportBox').classList.add('hidden');
+      document.getElementById('modeSingleBtn').className = 'py-2 rounded-lg bg-indigoAjrak text-white';
+      document.getElementById('modeBulkBtn').className = 'py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10';
+    };
+    document.getElementById('modeBulkBtn').onclick = () => {
+      document.getElementById('addPoetryForm').classList.add('hidden');
+      document.getElementById('bulkImportBox').classList.remove('hidden');
+      document.getElementById('modeBulkBtn').className = 'py-2 rounded-lg bg-indigoAjrak text-white';
+      document.getElementById('modeSingleBtn').className = 'py-2 rounded-lg bg-indigoAjrak/10 dark:bg-white/10';
+    };
+
+    // Single Save
+    document.getElementById('addPoetryForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return showToast('اجازت ناهي!');
+      const newPoetName = document.getElementById('newPoetName').value.trim();
+      const newPoetImg = document.getElementById('newPoetImg').value.trim();
+      const poetId = newPoetName ? 'p_' + Date.now() : document.getElementById('formPoetSelect').value;
+      const sindhi = document.getElementById('formSindhi').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const roman = document.getElementById('formRoman').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const dict = {};
+      document.getElementById('formDict').value.split('\n').forEach(line => {
+        const [w, m] = line.split('=');
+        if (w && m) dict[w.trim()] = m.trim();
+      });
+
+      await addDoc(collection(db, "poetry"), {
+        poetId,
+        poetNameCustom: newPoetName || null,
+        poetImg: newPoetImg || '',
+        category: document.getElementById('formCategory').value,
+        sur: document.getElementById('formSur').value.trim(),
+        sindhi,
+        roman,
+        dict,
+        createdAt: Date.now()
+      });
+
+      e.target.reset();
+      document.getElementById('adminModal').classList.add('hidden');
+      showToast('شاعري Firebase تي Live محفوظ ٿي وئي!');
+    };
+
+    // Bulk JSON Import Save
+    document.getElementById('uploadBulkBtn').onclick = async () => {
+      if (!isAdmin) return showToast('اجازت ناهي!');
+      const status = document.getElementById('bulkStatus');
+      try {
+        const items = JSON.parse(document.getElementById('bulkJsonInput').value);
+        if (!Array.isArray(items)) throw new Error('JSON must be an array [...]');
+        status.textContent = `اپلوڊ ٿي رهيو آهي (0/${items.length})...`;
+        let count = 0;
+        for (const item of items) {
+          const pName = (item.poetName || item.poetNameCustom || '').trim();
+          const matchedPoet = poets.find(x => x.name_sd === pName || x.id === item.poetId);
+          const poetId = matchedPoet ? matchedPoet.id : (item.poetId || 'p_' + Date.now() + '_' + count);
+          await addDoc(collection(db, "poetry"), {
+            poetId,
+            poetNameCustom: matchedPoet ? null : pName,
+            poetImg: item.poetImg || '',
+            poetEra: item.poetEra || '',
+            poetBio: item.poetBio || '',
+            category: normalizeCategory(item.category),
+            sur: item.sur || '',
+            sindhi: normalizeLines(item.sindhi),
+            roman: normalizeLines(item.roman),
+            dict: item.dict || {},
+            createdAt: Date.now() + count
+          });
+          count++;
+          status.textContent = `اپلوڊ ٿي رهيو آهي (${count}/${items.length})...`;
+        }
+        status.textContent = `✅ سڀ ${count} شعر ڪاميابيءَ سان محفوظ ٿي ويا!`;
+        document.getElementById('bulkJsonInput').value = '';
+        showToast(`${count} شعر اپلوڊ ٿي ويا!`);
+      } catch (err) {
+        status.textContent = `❌ غلطي: ${err.message}`;
+      }
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
